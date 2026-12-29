@@ -11,7 +11,10 @@ final class SharedScreensUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
         app = XCUIApplication()
-        app.launchArguments = ["-soundProbe"]
+        // Dec 28: a fresh install now starts at lesson level 0 (two tabs, one dock key), so the taps below, measured on the
+        // full layout, landed on nothing: build 34's "synth" picture was the Play tab. The pair below sets the app's own
+        // setting (mess.learnLevel, read through UserDefaults) to the top level for the test run only.
+        app.launchArguments = ["-mess.learnLevel", "5", "-soundProbe"]
     }
 
     private func launch(_ name: String) {
@@ -97,7 +100,8 @@ final class SharedScreensUITests: XCTestCase {
     func testEveryTab() {
         launch("tabs")
         snap("play")
-        for (name, x) in [("synth", 391.0), ("seq", 538.0), ("perform", 686.0), ("sounds", 833.0), ("play", 243.0)] {
+        // six tabs since the Live tab (Dec 18): Pads, Synth, Seq, Perform, Sounds, Live, evenly across the bar
+        for (name, x) in [("synth", 240.0), ("seq", 388.0), ("perform", 535.0), ("sounds", 681.0), ("live", 825.0), ("play", 96.0)] {
             tap(x, 1830)
             sleep(2)
             snap(name)
