@@ -67,6 +67,14 @@ as the static framework `MessEngine` (docs: `core/docs/KOTLIN-ENGINE.md`, `core/
   (some Bluetooth outputs) is not handled yet.
 - Next: the shared screens. Until then `Mess.swift` stays as a second check of the format.
 
+## On hold until the Play launch (MM-P254, Dec 28)
+
+Tyler approved holding iPhone work until the Android app is on Google Play. Every Wednesday `ios.yml` builds the app
+against `hubbub0/Mess-Machine` main (not the pin) and opens an issue in this repo if it breaks; run it by hand with
+`gh workflow run ios.yml -f newest=true`. When work resumes, move the pin, add the Swift side of anything new in the
+Platform, Device and FileStore interfaces (Dec 28 added copyUri, encodeM4a, encodeClip, ownerBuild, putSecret,
+getSecret, sleepMs, FileStore.append and readRange, all with defaults), and bring PARITY-IOS.md up to date.
+
 ## Putting it on an iPhone (waiting on Tyler)
 
 Simulator only until Tyler decides. When he does, these are his steps; Claude never creates the account or keys:
