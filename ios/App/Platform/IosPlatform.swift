@@ -293,6 +293,10 @@ final class IosBench: NSObject, Bench {
     private let takeLock = NSLock()
     private var done: ((Sample?) -> Void)?
     private var trimTake = true
+    /// Dec 28 catch-up: the mic's own echo canceller is not switched from here on iPhone yet; the setting is kept.
+    var echoCancel: Bool = false
+    /// The Hunt screen's live picture is not fed on iPhone yet: it shows the take once it is in (Bench.listen's fallback).
+    func listen(cb: ((KotlinFloatArray) -> Void)?) {}
 
     init(dir: String, lib: Library) {
         self.dir = dir
@@ -668,6 +672,8 @@ final class IosMouthIn: NSObject, MouthIn {
     private let mic = MicIn()
     private var buf = [Float]()
     private(set) var running = false
+    /// MM-P114: the tuner's own pitch reader gets the same 16 kHz samples the tracker does.
+    var listen: ((KotlinFloatArray, KotlinInt) -> Void)?
 
     func start_() -> Bool {
         guard !running else { return true }
@@ -675,7 +681,7 @@ final class IosMouthIn: NSObject, MouthIn {
         try? s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
         try? s.setActive(true)
         let t = tracker
-        mic.onSamples = { p, n, rate in
+        mic.onSamples = { [weak self] p, n, rate in
             // down to 16 kHz by picking samples (the tracker only follows loudness and brightness)
             let step = rate / 16000.0
             var out = [Float](); out.reserveCapacity(Int(Double(n) / step) + 1)
@@ -683,6 +689,7 @@ final class IosMouthIn: NSObject, MouthIn {
             while Int(x) < n { out.append(p[Int(x)]); x += step }
             let arr = out.kotlinFloatArray()
             _ = t.feed(x: arr, off: 0, len: Int32(out.count))
+            self?.listen?(arr, KotlinInt(int: Int32(out.count)))
         }
         running = Thread.isMainThread ? mic.start() : DispatchQueue.main.sync { mic.start() }
         return running
