@@ -67,13 +67,15 @@ as the static framework `MessEngine` (docs: `core/docs/KOTLIN-ENGINE.md`, `core/
   (some Bluetooth outputs) is not handled yet.
 - Next: the shared screens. Until then `Mess.swift` stays as a second check of the format.
 
-## On hold until the Play launch (MM-P254, Dec 28)
+## Kept level with Android (Dec 28, Tyler: "catch web and iPhone all the way up")
 
-Tyler approved holding iPhone work until the Android app is on Google Play. Every Wednesday `ios.yml` builds the app
-against `hubbub0/Mess-Machine` main (not the pin) and opens an issue in this repo if it breaks; run it by hand with
-`gh workflow run ios.yml -f newest=true`. When work resumes, move the pin, add the Swift side of anything new in the
-Platform, Device and FileStore interfaces (Dec 28 added copyUri, encodeM4a, encodeClip, ownerBuild, putSecret,
-getSecret, sleepMs, FileStore.append and readRange, all with defaults), and bring PARITY-IOS.md up to date.
+The hold of MM-P254 lasted four hours: Tyler ended it the same evening. The pin now follows `hubbub0/Mess-Machine`
+main: after a push there, move it (`git update-index --cacheinfo 160000,<sha>,core` works without a checkout of the
+submodule) and watch this repo's build. Kotlin's default methods do not cross into Swift, so every new member of
+Platform, Device, Bench, NoteBook, MouthIn or AppUpdater needs a Swift body: `ios/App/Platform/IosCatchUp.swift` holds
+the Dec 28 ones (M4A shares, the clip video, the locked key store, Hubbub uploads, the FAQ voice). `IosCopy` (core,
+iosMain) copies whole arrays between Kotlin and Swift in one call. The Wednesday build against main stays as a safety
+net (`gh api -X POST repos/hubbub0/Mess-Machine-iOS/actions/workflows/ios.yml/dispatches -f ref=main -f 'inputs[newest]=true'`).
 
 ## Putting it on an iPhone (waiting on Tyler)
 

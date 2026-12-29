@@ -579,6 +579,18 @@ final class IosNoteBook: NSObject, NoteBook {
 
     func send(n: MNote, details: String, done: @escaping (String) -> Void) {
         let s = swiftNote(n)
+        // Dec 28 (MM-P238, as on Android): with no GitHub key the note goes to Hubbub, where Claude picks it up.
+        // Not from the Simulator tests (-soundProbe, -dayOne): they must not fill the inbox.
+        if !hasKey && !HubbubNotes.underTest {
+            HubbubNotes.post(kind: n.cat, text: book.body(s, details: details + n.extra), build: "\(n.build) ios") { [weak self] code in
+                guard let self else { return }
+                if code >= 200 && code < 300 {
+                    self.replace(self.with(n, status: "sent to Hubbub", sent: true))
+                    done("Sent to Hubbub for Claude. Replies show there, not here (paste a GitHub key for replies in the app).")
+                } else { done(code == -1 ? "No connection. The note waits on the phone." : "Hubbub answered \(code). The note waits on the phone.") }
+            }
+            return
+        }
         book.add(s)
         book.send(s, details: details + n.extra) { [weak self] msg in
             guard let self else { return }

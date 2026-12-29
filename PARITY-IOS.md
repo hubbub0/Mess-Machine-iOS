@@ -3,6 +3,28 @@
 The iOS column for `core/shared/PARITY.md` (Android build 170). Kept here so status changes don't need the Android
 chat to merge them. `done`, `part: <what is missing>`, `todo`, or `skip: <why>`.
 
+## Dec 28 catch-up (core at Android build 458 and later)
+
+Everything in the shared screens and the shared engine since Nov 28 came in with the pin: the Face and its skins, the
+Live tab (Pool, Pedals, Vox), Sing, Beatbox, Snap, Force into key, Capture, the Dec 23 engine work (reverb, master bus,
+throws), one picked look, the 10 sp floor, the design sweep (dark keys with a family stripe, bottom trays, writing
+plates, one sheet title). Same code as Android; built and run on the Simulator, not yet seen or heard on a real iPhone.
+
+| Row | iOS |
+|---|---|
+| Shares as M4A (MM-P245) | done in Swift (`MediaOut.m4a`, AVAudioFile AAC 160k); not yet played back on a phone |
+| Share as a clip (MM-P246) | done in Swift (`MediaOut.clip`: H.264 through AVAssetWriter, the M4A joined without re-encoding); not yet made on a phone |
+| Share this mess with its sounds, Save everything, Open a backup (MM-P244, P255) | shared code; `doCopyUri` copies a picked file in Swift |
+| Command Center uploads and its key (MM-P248) | done: `httpSend` (URLSession, Hubbub's media API only), the key in the Keychain |
+| Owner tools (MM-P247) | shown on a debug build or with `MMOwnerBuild` in Info.plist; hidden on a store build |
+| What the FAQ's voice | done (`IosVoice`, the bundled voice clips) |
+| Notes with no key (MM-P238) | done: with no GitHub key a note posts to Hubbub (`HubbubNotes`), as on Android |
+| Crash and freeze reports that send themselves | todo |
+| Live play through the pedals and Vox (Platform.liveMic) | todo: record-then-hear until a low-latency mic path is heard on a real iPhone |
+| Hunt's live picture (Bench.listen), the mic's echo canceller switch | todo |
+| Pull apart | skip: no splitter network on iPhone |
+| Speaker check, Phone check | todo (the Phone check needs the speaker check) |
+
 ## Feature sections
 
 Since iOS build 18 the screens are shared too (core/ui, the MessMachine framework): AppState and every Compose screen

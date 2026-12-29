@@ -238,8 +238,32 @@ final class IosVoice: NSObject, VoicePlayer {
 }
 
 extension IosNoteBook {
-    /// Notes on iPhone still post with the pasted GitHub key (Hubbub's keyless inbox is Android's so far).
+    /// False: a pasted GitHub key still works here and brings replies into the app. With no key a note goes to Hubbub
+    /// (IosNoteBook.send), as on Android's sideload build.
     var keyless: Bool { false }
+}
+
+/// Tyler's Hubbub inbox for notes sent with no GitHub key (the same endpoint Android posts to).
+enum HubbubNotes {
+    static var underTest: Bool {
+        let a = ProcessInfo.processInfo.arguments
+        return a.contains("-soundProbe") || a.contains("-dayOne") || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    /// Posts one note; done gets the HTTP code on the main thread, or -1 with no connection.
+    static func post(kind: String, text: String, build: String, done: @escaping (Int) -> Void) {
+        guard let url = URL(string: "https://universe-canon.netlify.app/api/play-note") else { done(-1); return }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("MessMachine-iOS", forHTTPHeaderField: "User-Agent")
+        let body: [String: Any] = ["project": "mess-machine", "kind": kind, "text": String(text.prefix(4000)), "build": build]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        URLSession.shared.dataTask(with: req) { _, r, _ in
+            let code = (r as? HTTPURLResponse)?.statusCode ?? -1
+            DispatchQueue.main.async { done(code) }
+        }.resume()
+    }
 }
 
 extension IosAppUpdater {
